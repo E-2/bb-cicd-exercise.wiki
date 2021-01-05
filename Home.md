@@ -1,0 +1,1 @@
+For those trying out this exercise, please do not continue in this wiki. It contains the complete solution for the Dockerfile and docker-compose.yml file
