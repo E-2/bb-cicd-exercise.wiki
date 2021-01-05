@@ -45,8 +45,11 @@ Linux/Mac users do not have that limitation but still, it is very easily forgott
 ```Dockerfile
 CMD ["bin/www"]
 ```
-As noted in the [readme.md](), the command to is `bin/www`, so let's specify that as the command to run on start of the container.
+As noted in the [readme.md](../../blob/master/readme.md), the command to is `bin/www`, so let's specify that as the command to run on start of the container.
 
+
+Some might note there are no [`ENV`](https://docs.docker.com/engine/reference/builder/#env) statements to show the available environment variables.
+I have chosen not to set it here as well, as 1. A default value needs to be defined while [`.env`](../../blob/master/.env) already contains some sane defaults.
 # Running with docker compose (docker-compose.yml)
 
 ## A solution
@@ -104,7 +107,7 @@ We will need it running in a way the application can connect to it.
 
 Using available environment variables made available by the docker image maintainer, that can be accomplished quite easily.
 `MYSQL_ROOT_PASSWORD` can be set to the password wanted for the root user and
-`MYSQL_DATABASE` sets up an empty database can be filled with the [`dump.sql`]()
+`MYSQL_DATABASE` sets up an empty database can be filled with the [`dump.sql`](../../blob/master/dump.sql)
 
 To make things persistent, the location of the database files are put into a persistent volume, further explained later on.
 
@@ -116,7 +119,7 @@ To make things persistent, the location of the database files are put into a per
     environment:
       PMA_HOST: db
 ```
-To fill the database with the [`dump.sql`]() contents, one could also temporarily make the dump file available within the DB server by adding something like:
+To fill the database with the [`dump.sql`](../../blob/master/dump.sql) contents, one could also temporarily make the dump file available within the DB server by adding something like:
 ```docker-compose.yml
     volumes:
       - ./dump.sql:/mnt/dump.sql
@@ -147,11 +150,11 @@ More technical, it's not a proxy at all, it's firewall rules that are dynamicly 
 ```
 
 Still, we need to run our application. As we want to run something based of of this repo, there is no readily available docker image for that.
-Instead we can specify [`build: .`](https://github.com/compose-spec/compose-spec/blob/master/build.md#build-definition) to show that this image needs to be build and run using the accompanying [`Dockerfile`]().
+Instead we can specify [`build: .`](https://github.com/compose-spec/compose-spec/blob/master/build.md#build-definition) to show that this image needs to be build and run using a `Dockerfile`, as can be created using the instructions above.
 
-For the ports and environment variables you can consult the [readme]()
+For the ports and environment variables you can consult the [readme](../../blob/master/readme.md)
 
-By default the application runs on port `3000` but as part of the exercise this needs to be made available under port `80`.  
+By default the application runs on port `3000` but as part of the exercise this needs to be made available under port `80`.
 Same way as phpMyAdmin is set up above we let the container be made available locally under port `80` and forwarding all traffic to port `3000` of the container.
 
 Using environment variables we set where the DB service is located (again, other services within the same compose file are available by their service name, in this case `db`) as well as the password for the `root` user, which should be the same as the `MYSQL_ROOT_PASSWORD` variable for the `db` service
@@ -161,6 +164,6 @@ volumes:
   app_db:
 ```
 
-This is the persistent volume for use by the DB server.  
+This is the persistent volume for use by the DB server.
 It allows the DB server be restarted, replaced, removed without the files within that volume to be purged.
-Theoretically volumes defined this way can also be mounted by multiple services and containers/replicas, allowing for shared persistent storage. 
+Theoretically volumes defined this way can also be mounted by multiple services and containers/replicas, allowing for shared persistent storage.
